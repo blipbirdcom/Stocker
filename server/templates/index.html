@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Stock Sentiment Search</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+  </head>
+  <body>
+    <main class="shell">
+      <section class="hero">
+        <h1>Stocker</h1>
+        <p class="lede">Enter a ticker, pull recent tweets, and review the positive, negative, and neutral breakdown in one place.</p>
+      </section>
+
+      <section class="card controls">
+        <label for="code">Stock code</label>
+        <div class="row">
+          <input id="code" type="text" value="AAPL" placeholder="AAPL" autocomplete="off" />
+          <button id="searchBtn" type="button">Analyze</button>
+        </div>
+        <p class="hint">Example: <strong>AAPL</strong></p>
+      </section>
+
+      <section class="grid">
+        <article class="card summary">
+          <div class="section-head">
+            <h2>Summary</h2>
+            <span id="status" class="pill">Idle</span>
+          </div>
+          <div id="summaryStats" class="stats">
+            <div><span>Total</span><strong>0</strong></div>
+            <div><span>Positive</span><strong>0</strong></div>
+            <div><span>Negative</span><strong>0</strong></div>
+            <div><span>Neutral</span><strong>0</strong></div>
+          </div>
+        </article>
+
+        <article class="card raw">
+          <div class="section-head">
+            <h2>AI Trading Advice</h2>
+          </div>
+          <div id="advice" class="advice-box">Run a search to see advice.</div>
+        </article>
+      </section>
+
+      <section class="card">
+        <div class="section-head">
+          <h2>Latest tweets</h2>
+        </div>
+        <div id="tweets" class="tweets empty">Run a search to see results.</div>
+      </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+  </body>
+</html>
