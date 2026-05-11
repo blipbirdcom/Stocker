@@ -66,8 +66,7 @@ async function runSearch() {
 
     renderSummary(data.sentimentSummary);
     renderTweets(data.tweets || []);
-    
-    // Generate advice
+
     try {
       setStatus('Generating advice...', 'loading');
       const adviceResponse = await fetch('/api/advice', {
@@ -75,10 +74,10 @@ async function runSearch() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           code: code,
-          sentimentSummary: data.sentimentSummary
-        })
+          sentimentSummary: data.sentimentSummary,
+        }),
       });
-      
+
       if (adviceResponse.ok) {
         const adviceData = await adviceResponse.json();
         adviceEl.textContent = adviceData.advice;
@@ -87,7 +86,7 @@ async function runSearch() {
       console.warn('Advice generation failed:', adviceError);
       adviceEl.textContent = 'Could not generate advice at this time.';
     }
-    
+
     setStatus(`Loaded ${data.sentimentSummary?.total ?? 0} tweets`, 'success');
   } catch (error) {
     setStatus('Failed', 'error');

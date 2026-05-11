@@ -1,5 +1,0 @@
-.twitter_api_key
-.huggingface_token
-__pycache__/
-*.pyc
-.venv/

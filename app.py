@@ -9,7 +9,7 @@ from transformers import pipeline
 APP_ROOT = Path(__file__).resolve().parent
 TWITTER_API_URL = "https://api.twitterapi.io/twitter/tweet/advanced_search"
 
-app = Flask(__name__)
+app = Flask(__name__, template_folder="templates", static_folder="static")
 sentiment_pipeline = None
 text_generator = None
 
@@ -35,7 +35,7 @@ def get_sentiment_pipeline():
 def get_text_generator():
     global text_generator
     if text_generator is None:
-        text_generator = pipeline("text-generation", model="Qwen/Qwen2.5-0.5B-Instruct", max_length=100)
+        text_generator = pipeline("text-generation", model="Qwen/Qwen2.5-0.5B-Instruct")
     return text_generator
 
 
@@ -43,24 +43,27 @@ def generate_advice(code: str, summary: dict) -> str:
     """Generate trading advice based on sentiment summary."""
     try:
         generator = get_text_generator()
-        
-        # Calculate sentiment percentages
+
         total = summary.get("total", 1)
         pos_pct = round(100 * summary.get("positive", 0) / total) if total > 0 else 0
         neg_pct = round(100 * summary.get("negative", 0) / total) if total > 0 else 0
         neutral_pct = round(100 * summary.get("neutral", 0) / total) if total > 0 else 0
-        
-        prompt = f"""Based on Twitter sentiment for {code}: {pos_pct}% positive, {neg_pct}% negative, {neutral_pct}% neutral. Provide brief trading advice."""
-        
-        output = generator(prompt, max_new_tokens=80, num_return_sequences=1, truncation=True)
-        
+
+        prompt = f"Based on Twitter sentiment for {code}: {pos_pct}% positive, {neg_pct}% negative, {neutral_pct}% neutral. Provide brief trading advice."
+
+        output = generator(
+            prompt,
+            max_new_tokens=180,
+            num_return_sequences=1,
+            truncation=True,
+            return_full_text=False,
+            clean_up_tokenization_spaces=False,
+        )
+
         if output and len(output) > 0:
             advice = output[0].get("generated_text", "").strip()
-            # Remove the prompt from the output
-            if prompt in advice:
-                advice = advice.replace(prompt, "").strip()
             return advice if advice else "Unable to generate advice at this time."
-        
+
         return "Unable to generate advice at this time."
     except Exception as e:
         return f"Could not generate advice: {str(e)}"
@@ -76,7 +79,7 @@ def build_stock_query(code: str) -> str:
 def fetch_tweets_for_stock(code: str, query_type: str, since_time: str | None, until_time: str | None, cursor: str | None) -> dict:
     api_key = get_twitter_api_key()
     if not api_key:
-        return {"error": "Server missing TWITTERAPI_KEY: set env var or create .twitter_api_key (gitignored) in server/"}, 500
+        return {"error": "Server missing TWITTERAPI_KEY: set env var or create .twitter_api_key (gitignored) in the project root."}, 500
 
     params: dict[str, str] = {
         "query": build_stock_query(code),
@@ -172,16 +175,18 @@ def get_advice():
         data = request.get_json() or {}
         code = data.get("code", "").strip()
         summary = data.get("sentimentSummary", {})
-        
+
         if not code or not summary:
             return jsonify({"error": "Missing 'code' or 'sentimentSummary' in request body"}), 400
-        
+
         advice = generate_advice(code, summary)
-        return jsonify({
-            "code": code,
-            "sentimentSummary": summary,
-            "advice": advice
-        })
+        return jsonify(
+            {
+                "code": code,
+                "sentimentSummary": summary,
+                "advice": advice,
+            }
+        )
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
