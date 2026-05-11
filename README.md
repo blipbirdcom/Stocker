@@ -7,7 +7,6 @@ Flask web app that fetches tweets for a stock ticker, scores each tweet with a l
 - `app.py` - Flask entry point
 - `templates/` - HTML templates
 - `static/` - browser JavaScript and CSS
-- `.twitter_api_key` - optional local secret file in the project root
 
 ## Setup
 
